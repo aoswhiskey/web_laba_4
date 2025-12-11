@@ -133,12 +133,11 @@ export default {
             const oldR = this.r;
             this.r = this.handleInput(this.rInput, -3, 5);
 
-            // Очищаем и перерисовываем canvas если значение R изменилось
             if (oldR !== this.r) {
                 this.clearCanvas();
                 this.drawCoordinateLines();
 
-                if (this.r !== null && this.r > 0) {
+                if (this.r !== null) {
                     this.drawArea(this.r);
                     for (let shot of this.shots) {
                         if (shot.r == this.r) {
@@ -156,10 +155,6 @@ export default {
             let yMapped = (this.canvas.height / 2 - y) / this.intervalSize;
             if (this.r == null) {
                 this.errorMessage = "Не задан параметр R!"
-                return;
-            }
-            if (this.r <= 0) {
-                this.errorMessage = "R должен быть положительным!"
                 return;
             }
             try {
@@ -192,10 +187,6 @@ export default {
             }
             if (this.y == null) {
                 this.errorMessage = "Координата Y не задана или некорректна"
-                return;
-            }
-            if (this.r <= 0) {
-                this.errorMessage = "R должен быть положительным!"
                 return;
             }
             try {
@@ -237,17 +228,15 @@ export default {
                 const response = await axios.delete("/backend/api/shots/clear");
                 this.shots.length = 0;
                 this.clearCanvas();
-                if (this.r > 0) {
-                    this.drawArea(this.r);
-                } else {
-                    this.drawCoordinateLines();
-                }
+                this.drawArea(this.r);
+                this.drawCoordinateLines();
             } catch (error) {
                 console.error(error);
             }
         },
         drawArea(r) {
             this.clearCanvas();
+
             // rectangle
             this.ctx.fillStyle = "#2130ff";
             this.ctx.fillRect(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * r, this.intervalSize * r);
@@ -258,14 +247,20 @@ export default {
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 + this.intervalSize * r);
             this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width / 2 + this.intervalSize * r, this.canvas.height / 2);
-            this.ctx.arc(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * r, 0.5 * Math.PI, -0.5 * Math.PI, true);
+
+            if (r > 0) {
+                this.ctx.arc(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * r, 0, -0.5 * Math.PI, true);
+            } else if (r < 0) {
+                this.ctx.arc(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * -r, -Math.PI, -1.5 * Math.PI, true);
+            }
+
             this.ctx.closePath();
             this.ctx.fill();
 
             // triangle
             this.ctx.beginPath()
-            this.ctx.moveTo(this.canvas.width / 2 - this.intervalSize * r, this.canvas.height / 2);
-            this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2);
+            this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
+            this.ctx.lineTo(this.canvas.width / 2 - this.intervalSize * r, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 - this.intervalSize * r);
             this.ctx.closePath();
             this.ctx.fill();

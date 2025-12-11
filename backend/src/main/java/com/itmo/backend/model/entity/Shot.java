@@ -18,7 +18,6 @@ public class Shot {
     @NotNull
     private double y;
     @Column(name="r")
-    @Positive
     @NotNull
     private double r;
     @Column(name = "result")
