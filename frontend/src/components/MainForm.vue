@@ -3,32 +3,22 @@
         <div class="gui-element" id="input-block">
             <div id="form">
 
-                <label id="x-label">Выберите X-координату</label>
+                <label id="x-label" for="x-inp">Выберите X-координату</label>
                 <div>
-                    <div>
-                        <MainFormButton v-for="value in xValues" :key="value"
-                                        :value="value"
-                                        fieldName="x"
-                                        :selectedField="this.selectedX"
-                                        :handleClick="handleXClick"/>
-                    </div>
+                    <input type="text" placeholder="Введите X в (-3...5)" class="choose_input" id="x-inp" name="x"
+                           @input="handleXInputChange"/>
                 </div>
 
                 <label id="y-label" for="y-inp">Выберите Y-координату</label>
                 <div>
-                    <input type="text" placeholder="Введите Y в (-3...3)" class="y-choose_input" id="y-inp" name="y"
+                    <input type="text" placeholder="Введите Y в (-5...5)" class="choose_input" id="y-inp" name="y"
                            @input="handleYInputChange"/>
                 </div>
 
-                <label id="r-label">Выберите R</label>
+                <label id="r-label" for="r-inp">Выберите R</label>
                 <div>
-                    <div>
-                        <MainFormButton v-for="value in rValues" :key="value"
-                                        :value="value"
-                                        fieldName="r"
-                                        :selectedField="this.selectedR"
-                                        :handleClick="handleRClick"/>
-                    </div>
+                    <input type="text" placeholder="Введите R в (-3...5)" class="choose_input" id="r-inp" name="r"
+                           @input="handleRInputChange"/>
                 </div>
                 <input type="button" value="Отправить" class="submit_button" id="submitButton" @click="handleFormSubmit"/>
                 <p class="error_text" id="Incorrect">{{ errorMessage }}</p>
@@ -51,22 +41,21 @@
 
 <script>
 import axios from 'axios';
-import MainFormButton from './MainFormButton.vue';
 import DataTable from './DataTable.vue';
 
 export default {
-    components: {MainFormButton, DataTable},
+    components: {DataTable},
     data() {
         return {
-            selectedR: null,
-            selectedX: null,
-            xValues: [-4, -3, -2, -1, 0, 1, 2, 3, 4],
-            rValues: [-4, -3, -2, -1, 0, 1, 2, 3, 4],
+            x: null,
+            y: null,
+            r: null,
+            xInput: null,
+            yInput: null,
+            rInput: null,
             canvas: null,
             ctx: null,
             intervalSize: null,
-            y: null,
-            yInput: null,
             errorMessage: "",
             shots: []
         }
@@ -74,7 +63,9 @@ export default {
     mounted() {
         this.getUserShots();
 
+        this.xInput = document.getElementById('x-inp');
         this.yInput = document.getElementById('y-inp');
+        this.rInput = document.getElementById('r-inp');
 
         this.canvas = document.getElementById('figureCanvas');
         this.canvas.width = this.canvas.parentElement.offsetWidth;
@@ -84,22 +75,78 @@ export default {
         this.drawCoordinateLines();
     },
     methods: {
-        handleRClick(value) {
-            this.selectedR = value;
-            if (value > 0) {
-                this.drawArea(value);
-                for (let shot of this.shots) {
-                    if (shot.r == value) {
-                        this.drawPoint(shot.x, shot.y, shot.result);
-                    }
-                }
+        filterInput(value) {
+            // Удаляем все символы, кроме цифр, точки, запятой и знака минус
+            value = value.replace(/[^0-9.,-]/g, '');
+
+            // Заменяем запятые на точки
+            value = value.replace(/,/g, '.');
+
+            // Проверяем, чтобы минус был только один и только в начале
+            const minusCount = (value.match(/-/g) || []).length;
+            if (minusCount > 1) {
+                // Оставляем только первый минус в начале
+                value = '-' + value.replace(/-/g, '');
+            }
+
+            // Проверяем, чтобы точка была только одна
+            const parts = value.split('.');
+            if (parts.length > 2) {
+                value = parts[0] + '.' + parts.slice(1).join('');
+            }
+
+            // Убираем минус, если он не в начале
+            if (value.indexOf('-') > 0) {
+                value = value.replace(/-/g, '');
+            }
+
+            return value;
+        },
+        validateRange(value, min, max) {
+            if (value === "") return false;
+            const numValue = parseFloat(value);
+            return !isNaN(numValue) && numValue >= min && numValue <= max;
+        },
+        handleInput(inputElement, min, max) {
+            let value = inputElement.value;
+
+            // Фильтруем ввод
+            value = this.filterInput(value);
+            inputElement.value = value;
+
+            // Проверяем диапазон
+            if (this.validateRange(value, min, max)) {
+                inputElement.classList.remove("incorrect");
+                return parseFloat(value);
             } else {
-                this.clearCanvas();
-                this.drawCoordinateLines();
+                inputElement.classList.add("incorrect");
+                return null;
             }
         },
-        handleXClick(value) {
-            this.selectedX = value;
+        handleXInputChange() {
+            this.x = this.handleInput(this.xInput, -3, 5);
+        },
+        handleYInputChange() {
+            this.y = this.handleInput(this.yInput, -5, 5);
+        },
+        handleRInputChange() {
+            const oldR = this.r;
+            this.r = this.handleInput(this.rInput, -3, 5);
+
+            // Очищаем и перерисовываем canvas если значение R изменилось
+            if (oldR !== this.r) {
+                this.clearCanvas();
+                this.drawCoordinateLines();
+
+                if (this.r !== null && this.r > 0) {
+                    this.drawArea(this.r);
+                    for (let shot of this.shots) {
+                        if (shot.r == this.r) {
+                            this.drawPoint(shot.x, shot.y, shot.result);
+                        }
+                    }
+                }
+            }
         },
         async handleCanvasClick(event) {
             const rect = this.canvas.getBoundingClientRect();
@@ -107,11 +154,11 @@ export default {
             let y = event.clientY - rect.top;
             let xMapped = (x - this.canvas.width / 2) / this.intervalSize;
             let yMapped = (this.canvas.height / 2 - y) / this.intervalSize;
-            if (this.selectedR == null) {
+            if (this.r == null) {
                 this.errorMessage = "Не задан параметр R!"
                 return;
             }
-            if (this.selectedR <= 0) {
+            if (this.r <= 0) {
                 this.errorMessage = "R должен быть положительным!"
                 return;
             }
@@ -119,7 +166,7 @@ export default {
                 const response = await axios.post('/backend/api/shots/add', {
                     "x": xMapped,
                     "y": yMapped,
-                    "r": this.selectedR,
+                    "r": this.r,
                     "byAreaClick": true
                 });
                 this.shots.push({
@@ -135,33 +182,33 @@ export default {
             }
         },
         async handleFormSubmit() {
-            if (this.selectedX == null) {
-                this.errorMessage = "Не выбрана координата X!"
+            if (this.x == null) {
+                this.errorMessage = "Координата X не задана или некорректна"
                 return;
             }
-            if (this.selectedR == null) {
-                this.errorMessage = "Не задан параметр R!"
+            if (this.r == null) {
+                this.errorMessage = "Параметр R не задан или некорректен"
                 return;
             }
             if (this.y == null) {
                 this.errorMessage = "Координата Y не задана или некорректна"
                 return;
             }
-            if (this.selectedR <= 0) {
+            if (this.r <= 0) {
                 this.errorMessage = "R должен быть положительным!"
                 return;
             }
             try {
                 const response = await axios.post('/backend/api/shots/add', {
-                    "x": this.selectedX,
+                    "x": this.x,
                     "y": this.y,
-                    "r": this.selectedR,
+                    "r": this.r,
                     "byAreaClick": false
                 });
                 this.shots.push({
-                    "x": this.selectedX,
+                    "x": this.x,
                     "y": this.y,
-                    "r": this.selectedR,
+                    "r": this.r,
                     "result": response.data.result
                 });
                 this.drawPoint(response.data.x, response.data.y, response.data.result);
@@ -190,38 +237,22 @@ export default {
                 const response = await axios.delete("/backend/api/shots/clear");
                 this.shots.length = 0;
                 this.clearCanvas();
-                this.drawArea(this.selectedR);
+                if (this.r > 0) {
+                    this.drawArea(this.r);
+                } else {
+                    this.drawCoordinateLines();
+                }
             } catch (error) {
                 console.error(error);
             }
         },
-        handleYInputChange() {
-            const regex = /^-?[0-2](\.\d+)?$/;
-            // Matches a number between 0 and 2, which can be negative,
-            // and may have an optional decimal part with up to 16 digits after the decimal point.
-            // Examples: "0", "1", "2", "-1.5", "0.123", "2.1234567890123456" (valid)
-            // Examples: "3", "-3.12345678901234567" (invalid)
-
-            if (this.yInput.value === "") {
-                this.yInput.classList.remove("incorrect");
-                this.y = null;
-                return
-            }
-            if (regex.test(this.yInput.value)) {
-                this.yInput.classList.remove("incorrect");
-                this.y = parseFloat(this.yInput.value);
-            } else {
-                this.yInput.classList.add("incorrect");
-                this.y = null;
-            }
-        },
         drawArea(r) {
             this.clearCanvas();
-// rectangle
+            // rectangle
             this.ctx.fillStyle = "#2130ff";
             this.ctx.fillRect(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * r, this.intervalSize * r);
 
-// circle-sector
+            // circle-sector
             this.ctx.beginPath()
             this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 + this.intervalSize * r);
@@ -231,15 +262,14 @@ export default {
             this.ctx.closePath();
             this.ctx.fill();
 
-
-// triangle
+            // triangle
             this.ctx.beginPath()
             this.ctx.moveTo(this.canvas.width / 2 - this.intervalSize * r, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 - this.intervalSize * r);
             this.ctx.closePath();
             this.ctx.fill();
-//
+
             this.drawCoordinateLines();
         },
 
@@ -248,29 +278,24 @@ export default {
         },
 
         drawCoordinateLines() {
-// draw coordinates plane
+            // draw coordinates plane
             this.ctx.beginPath()
             this.ctx.fillStyle = "#000";
 
             this.ctx.moveTo(this.canvas.width / 2, 0);
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height);
 
-
             this.ctx.moveTo(0, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width, this.canvas.height / 2);
-
 
             this.ctx.moveTo(this.canvas.width / 2, 0);
             this.ctx.lineTo(this.canvas.width / 2 + 10, 15);
 
-
             this.ctx.moveTo(this.canvas.width / 2, 0);
             this.ctx.lineTo(this.canvas.width / 2 - 10, 15);
 
-
             this.ctx.moveTo(this.canvas.width, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width - 15, this.canvas.height / 2 + 10);
-
 
             this.ctx.moveTo(this.canvas.width, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width - 15, this.canvas.height / 2 - 10);

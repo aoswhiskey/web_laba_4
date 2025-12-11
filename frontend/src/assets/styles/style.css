@@ -177,7 +177,7 @@ html{
     height: 40px;
 }
 
-.y-choose_input{
+.choose_input{
     border: 2px solid #fff;
     border-radius: 5px;
     color: black;
@@ -191,7 +191,7 @@ input.incorrect{
     background-color: #ff99b9;
 }
 
-.y-choose_input::placeholder{
+.choose_input::placeholder{
     color: #7d7d7d;
 }
 
