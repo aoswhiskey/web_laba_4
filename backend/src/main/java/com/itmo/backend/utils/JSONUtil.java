@@ -19,9 +19,9 @@ public class JSONUtil {
 
     public static String generateShotResultJSON(Shot shot){
         if (shot.isByAreaClick()){
-            return String.format("{\"x\": %.5f, \"y\": %.5f,\"r\": %d, \"byAreaClick\": true, \"result\": %b}", shot.getX(), shot.getY(), shot.getR(), shot.isResult());
+            return String.format("{\"x\": %.5f, \"y\": %.5f,\"r\": %.5f, \"byAreaClick\": true, \"result\": %b}", shot.getX(), shot.getY(), shot.getR(), shot.isResult());
 
         }
-        return String.format("{\"x\": %d, \"y\": %.5f, \"r\": %d, \"byAreaClick\": false, \"result\": %b}", (int) shot.getX(), shot.getY(), shot.getR(), shot.isResult());
+        return String.format("{\"x\": %d, \"y\": %.5f, \"r\": %.5f, \"byAreaClick\": false, \"result\": %b}", (int) shot.getX(), shot.getY(), shot.getR(), shot.isResult());
     }
 }

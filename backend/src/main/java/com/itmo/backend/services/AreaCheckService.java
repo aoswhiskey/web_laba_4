@@ -6,7 +6,7 @@ import com.itmo.backend.model.validators.ShotValidator;
 import jakarta.ejb.Stateless;
 
 public class AreaCheckService {
-    public static boolean calculateResult(double x, double y, int r, boolean byClick) throws ValidationException {
+    public static boolean calculateResult(double x, double y, double r, boolean byClick) throws ValidationException {
         ShotValidator.validateX(x, byClick);
         ShotValidator.validateY(y, byClick);
         ShotValidator.validateR(r);

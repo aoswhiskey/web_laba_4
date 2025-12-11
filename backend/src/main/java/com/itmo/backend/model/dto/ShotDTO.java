@@ -3,7 +3,7 @@ package com.itmo.backend.model.dto;
 public class ShotDTO {
     private double x;
     private double y;
-    private int r;
+    private double r;
     private boolean byAreaClick;
 
     public ShotDTO(){
@@ -25,11 +25,11 @@ public class ShotDTO {
         this.y = y;
     }
 
-    public int getR() {
+    public double getR() {
         return r;
     }
 
-    public void setR(int r) {
+    public void setR(double r) {
         this.r = r;
     }
 

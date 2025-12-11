@@ -20,7 +20,7 @@ public class Shot {
     @Column(name="r")
     @Positive
     @NotNull
-    private int r;
+    private double r;
     @Column(name = "result")
     @NotNull
     private boolean result;
@@ -58,11 +58,11 @@ public class Shot {
         this.y = y;
     }
 
-    public int getR() {
+    public double getR() {
         return r;
     }
 
-    public void setR(int r) {
+    public void setR(double r) {
         this.r = r;
     }
 
