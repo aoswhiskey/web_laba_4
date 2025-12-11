@@ -219,15 +219,15 @@ export default {
             this.clearCanvas();
 // rectangle
             this.ctx.fillStyle = "#2130ff";
-            this.ctx.fillRect(this.canvas.width / 2, this.canvas.height / 2 - this.intervalSize * (r / 2), this.intervalSize * r, this.intervalSize * (r / 2));
+            this.ctx.fillRect(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * r, this.intervalSize * r);
 
 // circle-sector
             this.ctx.beginPath()
             this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
-            this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 - this.intervalSize * (r / 2));
+            this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 + this.intervalSize * r);
             this.ctx.moveTo(this.canvas.width / 2, this.canvas.height / 2);
-            this.ctx.lineTo(this.canvas.width / 2 - this.intervalSize * (r / 2), this.canvas.height / 2);
-            this.ctx.arc(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * (r / 2), Math.PI, -Math.PI / 2, false);
+            this.ctx.lineTo(this.canvas.width / 2 + this.intervalSize * r, this.canvas.height / 2);
+            this.ctx.arc(this.canvas.width / 2, this.canvas.height / 2, this.intervalSize * r, 0.5 * Math.PI, -0.5 * Math.PI, true);
             this.ctx.closePath();
             this.ctx.fill();
 
@@ -236,7 +236,7 @@ export default {
             this.ctx.beginPath()
             this.ctx.moveTo(this.canvas.width / 2 - this.intervalSize * r, this.canvas.height / 2);
             this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2);
-            this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 + this.intervalSize * (r / 2));
+            this.ctx.lineTo(this.canvas.width / 2, this.canvas.height / 2 - this.intervalSize * r);
             this.ctx.closePath();
             this.ctx.fill();
 //
