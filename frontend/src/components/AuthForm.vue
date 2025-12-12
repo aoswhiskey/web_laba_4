@@ -1,7 +1,7 @@
 <template>
     <div id="authForm">
         <input type="text" placeholder="Имя пользователя" name="login" class="auth_input" v-model="username">
-        <input type="text" placeholder="Пароль" name="login" class="auth_input" v-model="password">
+        <input type="password" placeholder="Пароль" name="login" class="auth_input" v-model="password">
         <div class="auth_btn_wrapper">
             <input type="button" value="Войти" class="auth_btn" @click="handleLogin">
             <input type="button" value="Зарегистрироваться" class="auth_btn" @click="handleRegister">

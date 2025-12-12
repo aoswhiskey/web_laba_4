@@ -164,7 +164,7 @@ export default {
                     "r": this.r,
                     "byAreaClick": true
                 });
-                this.shots.push({
+                this.shots.unshift({
                     "x": response.data.x,
                     "y": response.data.y,
                     "r": response.data.r,
@@ -196,7 +196,7 @@ export default {
                     "r": this.r,
                     "byAreaClick": false
                 });
-                this.shots.push({
+                this.shots.unshift({
                     "x": this.x,
                     "y": this.y,
                     "r": this.r,
@@ -212,7 +212,7 @@ export default {
             try {
                 const response = await axios.get("/shots");
                 for (let shot of response.data) {
-                    this.shots.push({
+                    this.shots.unshift({
                         "x": shot.x,
                         "y": shot.y,
                         "r": shot.r,
