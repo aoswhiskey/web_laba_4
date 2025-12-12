@@ -40,7 +40,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import axios from './axios-config';
 import DataTable from './DataTable.vue';
 
 export default {
@@ -158,7 +158,7 @@ export default {
                 return;
             }
             try {
-                const response = await axios.post('/backend/api/shots/add', {
+                const response = await axios.post('/shots/add', {
                     "x": xMapped,
                     "y": yMapped,
                     "r": this.r,
@@ -190,7 +190,7 @@ export default {
                 return;
             }
             try {
-                const response = await axios.post('/backend/api/shots/add', {
+                const response = await axios.post('/shots/add', {
                     "x": this.x,
                     "y": this.y,
                     "r": this.r,
@@ -210,7 +210,7 @@ export default {
         },
         async getUserShots() {
             try {
-                const response = await axios.get("/backend/api/shots");
+                const response = await axios.get("/shots");
                 for (let shot of response.data) {
                     this.shots.push({
                         "x": shot.x,
@@ -225,7 +225,7 @@ export default {
         },
         async handleClearButtonClick() {
             try {
-                const response = await axios.delete("/backend/api/shots/clear");
+                const response = await axios.delete("/shots/clear");
                 this.shots.length = 0;
                 this.clearCanvas();
                 this.drawArea(this.r);

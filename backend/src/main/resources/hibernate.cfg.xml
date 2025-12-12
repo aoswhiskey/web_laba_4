@@ -4,12 +4,11 @@
         "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-        <property name="dialect">org.hibernate.dialect.MySQLDialect</property>
-        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <property name="hibernate.connection.url">jdbc:mysql://db:3306/laba4_db</property>
-        <property name="hibernate.connection.username">laba4_user</property>
+        <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/lab4db</property>
+        <property name="hibernate.connection.username">postgres</property>
 
-        <property name="hibernate.connection.password">laba4_user_password</property>
+        <property name="hibernate.connection.password">password</property>
 
 
         <property name="hibernate.show_sql">true</property>

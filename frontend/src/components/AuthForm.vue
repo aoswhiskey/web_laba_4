@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import axios from './axios-config';
 
 
 export default {
@@ -39,7 +39,7 @@ export default {
             if (!isValid) return;
 
             try {
-                await axios.post('/backend/api/auth/login', {
+                await axios.post('/auth/login', {
                     username: this.username,
                     password: this.password
                 }, {withCredentials: true});
@@ -54,7 +54,7 @@ export default {
             if (!isValid) return;
 
             try {
-                await axios.post('/backend/api/auth/register', {
+                await axios.post('/auth/register', {
                     username: this.username,
                     password: this.password
                 }, {withCredentials: true});

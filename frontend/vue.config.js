@@ -7,8 +7,8 @@ module.exports = {
                 pathRewrite: { '^/backend/api': '' },
             },
         },
-        public: 'http://0.0.0.0:8080',
+        public: 'http://localhost:8080',
         https: false,
-        allowedHosts: ['ubuntu']
+        allowedHosts: ['*']
     }
 };
